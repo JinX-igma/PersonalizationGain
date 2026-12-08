@@ -79,7 +79,7 @@ class RepeatabilityReport:
             f"({pct:.0f}% CI [{d['sigma_ci_lo']:.4f}, {d['sigma_ci_hi']:.4f}], "
             f"{d['n_pairs']} episode pairs, {d['n_subjects']} subjects)",
             f"median |per-subject gain| = {d['median_abs_gain']:.4f}",
-            f"sign flips between repeated episodes: {d['flip_rate']:.0%} "
+            f"positive-gain status changes between repeated episodes: {d['flip_rate']:.0%} "
             f"({d['n_flipped']}/{d['n_eligible_pairs']})",
             f"reference half-widths: inner=±{d['inner_half_width']:.4f} "
             f"(assumes {self.n_independent_blocks} uncorrelated blocks), "

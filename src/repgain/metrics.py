@@ -27,11 +27,12 @@ def episode_repeatability_sigma(paired_diff: np.ndarray) -> float:
 
 
 def sign_flip_rate(gain_a: np.ndarray, gain_b: np.ndarray) -> tuple[float, int, int]:
-    """Fraction of cells whose positive/negative status differs between episodes.
+    """Fraction of cells whose positive-gain status differs between episodes.
 
-    Cells where both episodes measure exactly zero gain are excluded from the
-    denominator (there is no sign to disagree on). Returns
-    (flip_rate, n_flipped, n_eligible).
+    Positive-gain status compares gain > 0 with gain <= 0, so a cell with one
+    positive and one zero gain counts as a change; strictly opposite signs are
+    a subset. Cells where both episodes measure exactly zero gain are excluded
+    from the denominator. Returns (flip_rate, n_flipped, n_eligible).
     """
     a = np.asarray(gain_a, dtype=float)
     b = np.asarray(gain_b, dtype=float)
