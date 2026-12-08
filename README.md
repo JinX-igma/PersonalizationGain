@@ -3,24 +3,33 @@
 **How much does a personalization gain move if you measure it on a different
 episode?** This repo answers that question and reproduces the results of
 *How Precise Is a Personalization Gain? Episode Repeatability in Wearable
-Activity Recognition* (NeurIPS 2026 workshop, CL4MAgents). The installable
+Activity Recognition* (NeurIPS 2026 Workshop on Continual Learning in the Era
+of Foundation Models and Embodied Agents, CL4FMAgents). The installable
 package is `repgain`.
 
 Cohort-average personalization gains are routinely reported as evidence that
-a per-user adapter works. They can be positive on average while being
-individually unrepeatable: score the same fixed adapter on a second episode
-of the same user and activity, and a meaningful fraction of per-user
-conclusions flip.
+a per-user adapter works, and per-user gains drive decisions about whether to
+keep, update or withdraw an adapter. How precisely a single held-out episode
+measures that per-user gain is usually not reported. On MotionSense, scoring
+one fixed adapter on two episodes of the same user and activity gives an
+episode repeatability scale of sigma = .120 in accuracy units, against a
+median activity-level gain magnitude of .065; positive-gain status changes
+between the two episodes in 23% (15/66) of eligible cells.
 
-![Left: 24 participants' personalization gains sorted against the cohort mean, most inside the measurement's own noise band. Right: the same gain measured on two separate episodes of the same user and activity, scattered against the diagonal, colored by activity.](assets/overview.png)
+![Left: 24 participants' personalization gains sorted against the cohort mean and two scenario reference scales; most gains are smaller than both. Right: the same user-activity gain measured on two separate episodes by one fixed adapter, scattered against the diagonal, colored by activity.](assets/overview.png)
 
-*(a) The cohort mean (dashed line) is positive, but score the measurement's
-own noise band (shaded, derived from panel b) against each participant and
-22 of 24 are not individually distinguishable from zero -- a real group
-effect does not imply a stable per-user number. (b) The same (user,
-activity) gain, measured by the same fixed adapter on two different held-out
-episodes: a perfectly repeatable measurement would sit on the diagonal;
-51/66 cells even keep the same sign. Regenerate with `make figures`.*
+*(a) Each participant's gain under the standard design. The cohort mean
+(+.045, dashed) is positive, while 17 and 22 of 24 gains lie within the
+paper's two six-activity scenario reference scales, ±.087 (uncorrelated
+triplets) and ±.124 (no further averaging), derived from the measured
+three-activity repeatability. These are descriptive reference scales for
+comparing magnitudes, not individual significance thresholds: a gain inside
+them does not show that a user did not benefit, and a gain outside them does
+not show that one did. (b) The same (user, activity) gain, measured by one
+fixed adapter on two different held-out episodes; a perfectly repeatable
+measurement would sit on the diagonal. Positive-gain status, (gain > 0),
+changes in 15 of 66 cells where at least one gain is nonzero; 6 of those have
+strictly opposite signs (shaded quadrants). Regenerate with `make figures`.*
 
 `repgain` is the diagnostic that catches this, packaged so any
 personalization study can run it on its own results:
@@ -41,12 +50,20 @@ of `gain` and `RepeatabilityCheck` derives it for you.
 
 ## What this measures, concretely
 
-For MotionSense, three of six activities happen to be recorded twice per
-participant. Holding out both recordings, fitting one adapter on the rest,
-and scoring that same adapter on each held-out recording separately gives two
-independent draws of the same (user, activity) gain. The RMS scale of their
-difference is the *episode repeatability* reported in the paper:
-`sigma = sqrt(mean((gain_1 - gain_2)^2) / 2)`.
+In MotionSense, three of the six activities are recorded three times per
+participant (the other three twice). For each of those three activities we
+hold out two recordings, fit one adapter on the remaining thirteen trials,
+and score that same fixed adapter on each held-out recording separately. This
+gives two measurements of the same (user, activity) gain. The root-mean-square
+scale of their difference is the *episode repeatability* reported in the
+paper: `sigma = sqrt(mean((gain_1 - gain_2)^2) / 2)`.
+
+No mean difference is subtracted. Reading sigma as a single-episode error
+standard deviation additionally assumes equal variances, no systematic shift
+and uncorrelated episode errors. The paired recordings come from one session,
+so sigma combines recording-to-recording variation with finite-window
+estimation variation; variation across days or remounted devices is not
+measured.
 
 ## Repository layout
 
@@ -92,7 +109,8 @@ actually printed in the paper.
 
 *(a) |episode gain difference| vs. |activity-level gain|, over the 72 (user,
 activity) cells with a repeated episode. (b) Per-user gains against the two
-reference half-widths derived from panel (a)'s three-activity aggregate.*
+scenario reference scales, ±.087 and ±.124, derived from the measured
+three-activity repeatability (sigma_3 = .063).*
 
 ## Data
 
